@@ -12,7 +12,7 @@
     <section class="panel">
         <img src="assets/0.jpg" alt="Pizzeria Pam Pam Ambiente">
 
-        <div class="text left">
+        <div class="text slide-from-left">
             <h2>Willkommen im Pam Pam</h2>
             <p>Erlebt die traditionsreiche Gastfreundschaft und italienische Lebensfreude im Herzen von Regensburg.</p>
         </div>
@@ -22,14 +22,14 @@
     <section class="panel">
         <img src="assets/1.jpg" alt="Frische Zutaten und Pizza">
 
-        <div class="text left">
+        <div class="text slide-from-right">
             <h2>Regionale Zutaten</h2>
             <p>Wir verwenden hochwertige, möglichst regionale Zutaten und bereiten alles mit viel Leidenschaft und Kreativität frisch zu. Dabei stehen Qualität, guter Geschmack und das gemeinsame Genießen im Mittelpunkt.</p>
         </div>
 
-        <div class="text bottom">
+        <div class="text slide-from-right-alt">
             <h2>Aus dem Steinofen</h2>
-            <p>Unser Teig reift mindestens 48 Stunden und wird bei hoher Hitze im Steinofen gebacken: außen knusprig, innen luftig.</p>
+            <p>Unser Teig reift mindestens <span class="count-up" data-target="48">0</span> Stunden und wird bei hoher Hitze im Steinofen gebacken: außen knusprig, innen luftig.</p>
         </div>
     </section>
 
@@ -41,7 +41,7 @@
             <div class="grid-img-wrap"><img src="assets/4.webp" alt="Außenbereich Pam Pam"></div>
         </div>
 
-        <div class="text">
+        <div class="text slide-from-left-delayed">
             <h2>Unsere Außenbereiche</h2>
             <p>Genießt mediterranes Flair mitten in Regensburg. Ob gemütlich am Römling oder mit Blick auf das lebendige Treiben am Haidplatz – bei uns findet jeder seinen Lieblingsplatz für gutes Essen und entspannte Drinks.</p>
         </div>
@@ -55,15 +55,15 @@
         <!-- Quick Highlights Bar -->
         <div class="highlights-strip">
             <div class="highlight-item">
-                <span class="highlight-badge">Seit 1971</span>
+                <span class="highlight-badge">Seit <span class="count-up" data-target="1971">0</span></span>
                 <p>Erste Holzofen-Pizzeria Regensburgs</p>
             </div>
             <div class="highlight-item">
-                <span class="highlight-badge">48h Reifezeit</span>
+                <span class="highlight-badge"><span class="count-up" data-target="48">0</span>h Reifezeit</span>
                 <p>Hausgemachter Sauerteig-Pizzateig</p>
             </div>
             <div class="highlight-item">
-                <span class="highlight-badge">3. Generation</span>
+                <span class="highlight-badge"><span class="count-up" data-target="3">0</span>. Generation</span>
                 <p>Familiengeführt mit Herz & Tradition</p>
             </div>
         </div>
@@ -84,42 +84,23 @@
         <!-- History -->
         <article class="story-block history-block">
             <h2>Unsere Geschichte</h2>
-            <p>Seit 1971 ist das Pam Pam ein Familienbetrieb mit italienischer Tradition. Als erste Holzofen-Pizzeria Regensburgs wurde es von unserem Großonkel Odero eröffnet. Über Generationen hinweg wurde die Leidenschaft für gutes Essen und italienische Gastfreundschaft weitergegeben.</p>
-            <p>2002 holte unser Vater Clementino das Restaurant zurück in die Familie und führte es nach einer umfangreichen Renovierung im traditionellen Stil weiter. Seit Januar 2025 führen wir das Pam Pam nun in dritter Generation gemeinsam als Familie fort – mit dem Ziel, unsere Geschichte und Tradition zu bewahren und gleichzeitig neue Kapitel zu schreiben.</p>
+            <p>Seit <span class="count-up" data-target="1971">0</span> ist das Pam Pam ein Familienbetrieb mit italienischer Tradition. Als erste Holzofen-Pizzeria Regensburgs wurde es von unserem Großonkel Odero eröffnet. Über Generationen hinweg wurde die Leidenschaft für gutes Essen und italienische Gastfreundschaft weitergegeben.</p>
+            <p><span class="count-up" data-target="2002">0</span> holte unser Vater Clementino das Restaurant zurück in die Familie und führte es nach einer umfangreichen Renovierung im traditionellen Stil weiter. Seit Januar <span class="count-up" data-target="2025">0</span> führen wir das Pam Pam nun in dritter Generation gemeinsam als Familie fort – mit dem Ziel, unsere Geschichte und Tradition zu bewahren und gleichzeitig neue Kapitel zu schreiben.</p>
         </article>
 
-        <!-- Classics / Specialties Preview -->
-        <section class="specialties-section">
-            <h2>Unsere Klassiker aus dem Steinofen</h2>
-            <div class="menu-grid">
-                <div class="menu-card">
-                    <div class="menu-card-top">
-                        <h3>Pizza Pam Pam</h3>
-                        <span class="menu-tag">Haus-Spezialität</span>
-                    </div>
-                    <p>Fruchtige San-Marzano-Tomaten, Fior di Latte, luftgetrockneter Parmaschinken, frischer Rucola und gehobelter Parmesan.</p>
+        <!-- Menu Carousel Section (Photos 5 to 15, no descriptions) with Fullscreen Button -->
+        <section class="specialties-section" id="menuSection">
+            <div class="menu-section-header">
+                <h2>Menü</h2>
+                <button class="fullscreen-btn menu-fullscreen-btn" id="menuFullscreenBtn" aria-label="Vollbild umschalten">⛶ Vollbild</button>
+            </div>
+            <div class="menu-carousel">
+                <button class="carousel-arrow prev" id="menuPrevBtn" aria-label="Vorherige Seite">&#10094;</button>
+                <div class="carousel-viewport">
+                    <img src="assets/5.jpg" alt="Menü Seite 1" id="menuCarouselImg">
                 </div>
-                <div class="menu-card">
-                    <div class="menu-card-top">
-                        <h3>Margherita Verace</h3>
-                        <span class="menu-tag">Klassiker</span>
-                    </div>
-                    <p>Tomatensauce, cremiger Büffelmozzarella, frisches Basilikum und kaltgepresstes Olivenöl extra vergine.</p>
-                </div>
-                <div class="menu-card">
-                    <div class="menu-card-top">
-                        <h3>Diavola Artigianale</h3>
-                        <span class="menu-tag">Pikant</span>
-                    </div>
-                    <p>San-Marzano-Tomaten, Fior di Latte, würzige kalabrische Salami, rote Zwiebeln und eingelegte Peperoncini.</p>
-                </div>
-                <div class="menu-card">
-                    <div class="menu-card-top">
-                        <h3>Tartufo & Funghi</h3>
-                        <span class="menu-tag">Vegetarisch</span>
-                    </div>
-                    <p>Weiße Pizza mit Fior di Latte, gebratenen regionalen Champignons, feiner Trüffelcreme und frischem Thymian.</p>
-                </div>
+                <button class="carousel-arrow next" id="menuNextBtn" aria-label="Nächste Seite">&#10095;</button>
+                <div class="carousel-counter" id="menuCounter">1 / 11</div>
             </div>
         </section>
 
@@ -127,8 +108,8 @@
         <section class="contact-section">
             <div class="reservation-box">
                 <h2>Möchtest du reservieren?</h2>
-                <p>Bitte ruf uns direkt an: <a href="tel:0941561371" class="phone-link">0941 / 561371</a>. Wir nehmen Reservierungen <strong>NUR telefonisch</strong> an 🙏 wir bitten um Verständnis!</p>
-                <p>Wir kommen nicht mit der Beantwortung der Mails hinterher bei Reservierungen, telefonisch sind wir schneller :)</p>
+                <p>Bitte ruf uns direkt an: <a href="tel:0941561371" class="phone-link">0941 / 561371</a>. Wir nehmen Reservierungen <strong>NUR telefonisch</strong> an – wir bitten um Verständnis!</p>
+                <p>Wir kommen nicht mit der Beantwortung der Mails hinterher bei Reservierungen, telefonisch sind wir schneller.</p>
                 <p class="closing-greet">Wir freuen uns auf euch!<br><em>il vostro Team del Pam Pam</em></p>
             </div>
 
@@ -146,14 +127,14 @@
                             </div>
                         </div>
                     </div>
-                    <a href="tel:0941561371" class="maps-call-pill">📞 Anrufen</a>
+                    <a href="tel:0941561371" class="maps-call-pill">Anrufen</a>
                 </div>
                 <div class="maps-widget-body">
                     <p class="status-row">
                         <span class="status-dot" id="statusDot"></span>
                         <span id="statusText">Berechne Öffnungszeit...</span>
                     </p>
-                    <p class="maps-address">📍 Haidplatz 5, 93047 Regensburg</p>
+                    <p class="maps-address">Haidplatz 5, 93047 Regensburg</p>
                 </div>
                 <div class="maps-widget-footer">
                     <a href="https://www.google.com/maps/place/Pizzeria+PAM+PAM/@49.0200371,12.0900265,775m/data=!3m1!1e3!4m6!3m5!1s0x479fc1a8d5ad1f55:0x81f4a625a6d37dcb!8m2!3d49.0198341!4d12.0918438!16s%2Fg%2F1x6q0rw2?entry=ttu&g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer" class="maps-action-btn">Auf Google Maps öffnen ➔</a>
@@ -186,6 +167,13 @@
 <!-- Invisible hover trigger at the very top of the window -->
 <div class="nav-trigger" id="navTrigger"></div>
 
+<!-- Top Menu Prompt Sign with two side lines -->
+<div class="nav-prompt" id="navPrompt">
+    <span class="prompt-line"></span>
+    <span>Menü öffnen</span>
+    <span class="prompt-line"></span>
+</div>
+
 <!-- Navigation bar -->
 <nav class="top-nav" id="topNav" aria-label="Hauptnavigation">
     <a href="#" class="nav-brand" data-panel="0" data-text="0">PAM PAM</a>
@@ -195,6 +183,7 @@
         <button data-panel="1" data-text="0">Zutaten</button>
         <button data-panel="1" data-text="1">Steinofen</button>
         <button data-panel="2" data-text="0">Außenbereiche</button>
+        <button id="navMenuBtn">Menü</button>
         <button id="navNormalBtn">Über uns & Kontakt</button>
     </div>
 </nav>
