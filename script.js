@@ -3,21 +3,23 @@ const normalPage = document.getElementById("normalPage");
 const brand = document.getElementById("brand");
 const topNav = document.getElementById("topNav");
 const navTrigger = document.getElementById("navTrigger");
+const navPrompt = document.getElementById("navPrompt");
+const hint = document.getElementById("hint");
 const backToTopBtn = document.getElementById("backToTopBtn");
+const menuFullscreenBtn = document.getElementById("menuFullscreenBtn");
 
 const panels = Array.from(document.querySelectorAll(".panel"));
 const n = panels.length;
 const texts = panels.map((p) => Array.from(p.querySelectorAll(".text")));
 
 /* ---- Settings ---- */
-const TEXT_TO_NEXT = 500;
-const TEXT_TO_PIC = 400;
-const DELAY = 20;
-const TEXT_TIME = 1800;
-const PIC_TIME = 1200;
-const COOLDOWN = 120;
-const NAV_HIDE_DELAY = 2800;
-const NAV_TRIGGER_HEIGHT = 24;
+const TEXT_TO_NEXT = 600;
+const TEXT_TO_PIC = 500;
+const DELAY = 30;
+const TEXT_TIME = 1400;
+const PIC_TIME = 1800;
+const COOLDOWN = 180;
+const NAV_TRIGGER_HEIGHT = 28;
 
 document.documentElement.style.setProperty("--text-time", TEXT_TIME + "ms");
 document.documentElement.style.setProperty("--pic-time", PIC_TIME + "ms");
@@ -36,10 +38,176 @@ function setText(el, state) {
   }
 }
 
-/* ---- Scroll Scale Effect (Small at bottom -> Grows to middle -> Full size above middle) ---- */
+/* ---- Fullscreen Toggle Logic ---- */
+if (menuFullscreenBtn) {
+  menuFullscreenBtn.addEventListener("click", () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch((err) => {
+        console.error(`Error attempting to enable fullscreen: ${err.message}`);
+      });
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+  });
+
+  document.addEventListener("fullscreenchange", () => {
+    if (document.fullscreenElement) {
+      menuFullscreenBtn.textContent = "✕ Vollbild beenden";
+    } else {
+      menuFullscreenBtn.textContent = "⛶ Vollbild";
+    }
+  });
+}
+
+/* ---- Menu Carousel (Photos 5 to 15) ---- */
+const menuImages = [
+  "assets/5.jpg",
+  "assets/6.jpg",
+  "assets/7.jpg",
+  "assets/8.jpg",
+  "assets/9.jpg",
+  "assets/10.jpg",
+  "assets/11.jpg",
+  "assets/12.jpg",
+  "assets/13.jpg",
+  "assets/14.jpg",
+  "assets/15.jpg"
+];
+let currentMenuIdx = 0;
+let menuAnimating = false;
+
+// Preload menu images
+menuImages.forEach((src) => {
+  const img = new Image();
+  img.src = src;
+});
+
+const menuCarouselImg = document.getElementById("menuCarouselImg");
+const menuPrevBtn = document.getElementById("menuPrevBtn");
+const menuNextBtn = document.getElementById("menuNextBtn");
+const menuCounter = document.getElementById("menuCounter");
+
+function updateMenuSlide(newIdx, dir = 1) {
+  if (!menuCarouselImg || menuAnimating) return;
+  menuAnimating = true;
+
+  currentMenuIdx = (newIdx + menuImages.length) % menuImages.length;
+
+  menuCarouselImg.style.transition = "transform 0.24s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.22s ease";
+  menuCarouselImg.style.opacity = "0";
+  menuCarouselImg.style.transform = `translateX(${dir * -28}px) scale(0.985)`;
+
+  setTimeout(() => {
+    menuCarouselImg.src = menuImages[currentMenuIdx];
+    menuCarouselImg.alt = `Menü Seite ${currentMenuIdx + 1}`;
+
+    menuCarouselImg.style.transition = "none";
+    menuCarouselImg.style.transform = `translateX(${dir * 28}px) scale(0.985)`;
+    void menuCarouselImg.offsetWidth;
+
+    menuCarouselImg.style.transition = "transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease";
+    menuCarouselImg.style.opacity = "1";
+    menuCarouselImg.style.transform = "translateX(0) scale(1)";
+
+    setTimeout(() => {
+      menuAnimating = false;
+    }, 360);
+  }, 220);
+
+  if (menuCounter) {
+    menuCounter.textContent = `${currentMenuIdx + 1} / ${menuImages.length}`;
+  }
+}
+
+if (menuPrevBtn) {
+  menuPrevBtn.addEventListener("click", () => {
+    updateMenuSlide(currentMenuIdx - 1, -1);
+  });
+}
+
+if (menuNextBtn) {
+  menuNextBtn.addEventListener("click", () => {
+    updateMenuSlide(currentMenuIdx + 1, 1);
+  });
+}
+
+/* ---- Menu Photo Fullscreen Mode on Click ---- */
+if (menuCarouselImg) {
+  menuCarouselImg.addEventListener("click", () => {
+    if (!document.fullscreenElement) {
+      menuCarouselImg.requestFullscreen().catch((err) => {
+        console.error(`Error attempting to enable image fullscreen: ${err.message}`);
+      });
+    } else {
+      if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+  });
+}
+
+/* ---- Number Count Up Animation ---- */
+function animateCounter(counter) {
+  const target = +counter.getAttribute('data-target');
+  let current = 0;
+  const duration = 1400;
+  const startTime = performance.now();
+
+  function updateCounter(currentTime) {
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+
+    const easeProgress = 1 - Math.pow(1 - progress, 3);
+
+    current = Math.floor(easeProgress * target);
+    counter.textContent = current;
+
+    if (progress < 1) {
+      requestAnimationFrame(updateCounter);
+    } else {
+      counter.textContent = target;
+    }
+  }
+
+  requestAnimationFrame(updateCounter);
+}
+
+const observerOptions = {
+  root: null,
+  threshold: 0.2
+};
+
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      animateCounter(entry.target);
+    }
+  });
+}, observerOptions);
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll('.count-up').forEach(counter => {
+    counterObserver.observe(counter);
+  });
+});
+
+/* ---- Update Brand Visibility & Compactness ---- */
+function updateBrandVisibility() {
+  if (!brand) return;
+  brand.classList.add("show");
+  if (p === 0 && t === 0 && !inNormalMode) {
+    document.body.classList.remove("brand-compact");
+  } else {
+    document.body.classList.add("brand-compact");
+  }
+}
+
+/* ---- Scroll Scale Effect ---- */
 const growItems = Array.from(
   document.querySelectorAll(
-    ".highlight-item, .story-block, .menu-card, .reservation-box, .maps-widget, .info-block"
+    ".highlight-item, .story-block, .menu-carousel, .reservation-box, .maps-widget, .info-block"
   )
 );
 
@@ -106,23 +274,34 @@ function updateOpeningStatus() {
 updateOpeningStatus();
 setInterval(updateOpeningStatus, 60000);
 
-/* ---- Navigation Hover & Visibility ---- */
-let navTimer;
+/* ---- Strict Intro Visibility Logic ---- */
+function updatePromptsVisibility() {
+  const atAbsoluteStart = (p === 0 && t === 0 && !inNormalMode);
+
+  if (navPrompt) {
+    if (atAbsoluteStart) {
+      navPrompt.classList.add("visible");
+    } else {
+      navPrompt.classList.remove("visible");
+    }
+  }
+  if (hint) {
+    if (atAbsoluteStart) {
+      hint.classList.remove("hidden");
+      hint.classList.add("visible");
+    } else {
+      hint.classList.add("hidden");
+      hint.classList.remove("visible");
+    }
+  }
+}
 
 function showNav() {
   topNav.classList.add("visible");
   document.body.classList.add("nav-is-visible");
-  clearTimeout(navTimer);
-  navTimer = setTimeout(() => {
-    if (!topNav.matches(":hover")) {
-      topNav.classList.remove("visible");
-      document.body.classList.remove("nav-is-visible");
-    }
-  }, NAV_HIDE_DELAY);
 }
 
 function hideNav() {
-  clearTimeout(navTimer);
   topNav.classList.remove("visible");
   document.body.classList.remove("nav-is-visible");
 }
@@ -137,10 +316,7 @@ window.addEventListener("pointermove", (e) => {
 
 topNav.addEventListener("pointerenter", showNav);
 topNav.addEventListener("pointerleave", () => {
-  navTimer = setTimeout(() => {
-    topNav.classList.remove("visible");
-    document.body.classList.remove("nav-is-visible");
-  }, 600);
+  hideNav();
 });
 navTrigger.addEventListener("touchstart", showNav, { passive: true });
 
@@ -163,8 +339,6 @@ const dots = Array.from(dotsBox.children);
 const lineThumb = document.createElement("i");
 lineThumb.className = "line-thumb";
 dotsBox.appendChild(lineThumb);
-
-const hint = document.getElementById("hint");
 
 /* ---- State ---- */
 let p = 0;
@@ -194,11 +368,66 @@ function isAtStart() {
   return !inNormalMode && p === 0 && t === 0;
 }
 
+/* ---- Smooth Eased Scroll Inside Normal Page ---- */
+let creamCurrentScroll = 0;
+let creamTargetScroll = 0;
+let creamAnimId = null;
+
+function smoothScrollNormalPageTo(targetY, duration = 900) {
+  if (creamAnimId) {
+    cancelAnimationFrame(creamAnimId);
+    creamAnimId = null;
+  }
+
+  const startY = normalPage.scrollTop;
+  const maxScroll = normalPage.scrollHeight - normalPage.clientHeight;
+  const clampedTarget = Math.max(0, Math.min(targetY, maxScroll));
+  const diff = clampedTarget - startY;
+  const startTime = performance.now();
+
+  function step(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const ease = progress < 0.5
+      ? 4 * progress * progress * progress
+      : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+
+    const nextPos = startY + diff * ease;
+    normalPage.scrollTop = nextPos;
+    creamCurrentScroll = nextPos;
+    creamTargetScroll = nextPos;
+    updateScrollLine();
+    updateScrollGrow();
+
+    if (progress < 1) {
+      creamAnimId = requestAnimationFrame(step);
+    } else {
+      creamAnimId = null;
+    }
+  }
+
+  creamAnimId = requestAnimationFrame(step);
+}
+
 /* ---- Enter & Exit Normal Scroll Page ---- */
-async function enterNormalPage() {
-  if (busy || inNormalMode) return;
+async function enterNormalPage(scrollToSectionId = null) {
+  if (busy) return;
+
+  if (inNormalMode) {
+    hideNav();
+    if (scrollToSectionId) {
+      const targetEl = document.getElementById(scrollToSectionId);
+      if (targetEl) {
+        smoothScrollNormalPageTo(targetEl.offsetTop - 70, 950);
+      }
+    } else {
+      smoothScrollNormalPageTo(0, 950);
+    }
+    return;
+  }
+
   busy = true;
-  hint.classList.add("hidden");
+  updatePromptsVisibility();
 
   const cur = texts[p][t];
   if (cur && cur.classList.contains("show")) {
@@ -206,9 +435,17 @@ async function enterNormalPage() {
     await wait(TEXT_TO_PIC);
   }
 
-  normalPage.scrollTop = 0;
-  creamCurrentScroll = 0;
-  creamTargetScroll = 0;
+  let initialScroll = 0;
+  if (scrollToSectionId) {
+    const targetEl = document.getElementById(scrollToSectionId);
+    if (targetEl) {
+      initialScroll = Math.max(0, targetEl.offsetTop - 70);
+    }
+  }
+
+  normalPage.scrollTop = initialScroll;
+  creamCurrentScroll = initialScroll;
+  creamTargetScroll = initialScroll;
   updateScrollGrow();
 
   stage.classList.add("above");
@@ -220,6 +457,10 @@ async function enterNormalPage() {
   dots.forEach((d) => (d.style.display = "none"));
   lineThumb.style.display = "block";
   dotsBox.classList.add("line-mode");
+
+  normalPage.querySelectorAll('.count-up').forEach(counter => {
+    animateCounter(counter);
+  });
 
   await wait(PIC_TIME);
 
@@ -243,6 +484,8 @@ async function exitNormalPage() {
   lineThumb.style.display = "none";
   inNormalMode = false;
   updateDots();
+  updateBrandVisibility();
+  updatePromptsVisibility();
 
   await wait(PIC_TIME);
 
@@ -276,7 +519,6 @@ async function jumpTo(targetP, targetT) {
   }
 
   busy = true;
-  hint.classList.add("hidden");
   hideNav();
 
   if (inNormalMode) {
@@ -299,6 +541,8 @@ async function jumpTo(targetP, targetT) {
   p = targetP;
   t = targetT;
   updateDots();
+  updateBrandVisibility();
+  updatePromptsVisibility();
 
   await wait(PIC_TIME);
 
@@ -316,19 +560,31 @@ async function jumpTo(targetP, targetT) {
 }
 
 topNav.addEventListener("click", (e) => {
+  if (e.target.id === "navMenuBtn") {
+    e.preventDefault();
+    if (!inNormalMode) {
+      p = n - 1;
+      t = Math.max(0, texts[p].length - 1);
+      panels.forEach((panel, i) => {
+        panel.classList.toggle("above", i < p);
+      });
+    }
+    enterNormalPage("menuSection");
+    updateBrandVisibility();
+    return;
+  }
+
   if (e.target.id === "navNormalBtn") {
     e.preventDefault();
-    if (inNormalMode) {
-      normalPage.scrollTo({ top: 0, behavior: "smooth" });
-      creamTargetScroll = 0;
-      return;
+    if (!inNormalMode) {
+      p = n - 1;
+      t = Math.max(0, texts[p].length - 1);
+      panels.forEach((panel, i) => {
+        panel.classList.toggle("above", i < p);
+      });
     }
-    p = n - 1;
-    t = Math.max(0, texts[p].length - 1);
-    panels.forEach((panel, i) => {
-      panel.classList.toggle("above", i < p);
-    });
     enterNormalPage();
+    updateBrandVisibility();
     return;
   }
 
@@ -361,6 +617,7 @@ async function go(direction) {
       target = "picture";
     } else {
       enterNormalPage();
+      updateBrandVisibility();
       return;
     }
   } else {
@@ -374,7 +631,7 @@ async function go(direction) {
   if (!target) return;
 
   busy = true;
-  hint.classList.add("hidden");
+  updatePromptsVisibility();
 
   if (direction === 1) {
     hideNav();
@@ -394,6 +651,8 @@ async function go(direction) {
     setText(list[nextT], "show");
     t = nextT;
     updateDots();
+    updateBrandVisibility();
+    updatePromptsVisibility();
 
     await wait(TEXT_TIME);
   } else {
@@ -417,6 +676,8 @@ async function go(direction) {
     p = nextP;
     t = direction === 1 ? 0 : Math.max(0, nextList.length - 1);
     updateDots();
+    updateBrandVisibility();
+    updatePromptsVisibility();
 
     if (nextList[t]) {
       await wait(DELAY);
@@ -434,10 +695,6 @@ async function go(direction) {
 }
 
 /* ---- Inertia Smooth Scrolling for Cream Page ---- */
-let creamCurrentScroll = 0;
-let creamTargetScroll = 0;
-let creamAnimId = null;
-
 function runCreamScrollAnimation() {
   const diff = creamTargetScroll - creamCurrentScroll;
   if (Math.abs(diff) < 0.5) {
@@ -472,7 +729,7 @@ window.addEventListener("resize", () => {
 /* ---- Wheel Handler ---- */
 let scrollAccumulator = 0;
 let scrollTimeout = null;
-const SCROLL_THRESHOLD = 25;
+const SCROLL_THRESHOLD = 30;
 
 window.addEventListener(
   "wheel",
@@ -509,7 +766,7 @@ window.addEventListener(
     clearTimeout(scrollTimeout);
     scrollTimeout = setTimeout(() => {
       scrollAccumulator = 0;
-    }, 120);
+    }, 150);
 
     if (Math.abs(scrollAccumulator) >= SCROLL_THRESHOLD) {
       const dir = scrollAccumulator > 0 ? 1 : -1;
@@ -526,6 +783,12 @@ window.addEventListener("keydown", (e) => {
     if (["ArrowUp", "PageUp"].includes(e.key) && normalPage.scrollTop <= 0) {
       e.preventDefault();
       exitNormalPage();
+    }
+    if (e.key === "ArrowLeft") {
+      updateMenuSlide(currentMenuIdx - 1, -1);
+    }
+    if (e.key === "ArrowRight") {
+      updateMenuSlide(currentMenuIdx + 1, 1);
     }
     return;
   }
@@ -578,5 +841,7 @@ updateScrollGrow();
 
 setTimeout(() => {
   setText(texts[0][0], "show");
+  updateBrandVisibility();
   showNav();
+  updatePromptsVisibility();
 }, 300);
